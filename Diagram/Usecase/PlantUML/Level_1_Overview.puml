@@ -1,0 +1,101 @@
+@startuml Level_1_Use_Case_Overview
+' ============================================================
+' Level 1 — Use Case Overview (Portfolio)
+' Digital Wallet with Transparent Round-Up Investing
+' All data simulated — no real money, KYC, or investment
+' ============================================================
+' P0-1 FIXED: All actor associations use undirected lines (--)
+' P0-3 FIXED: Onboard does NOT connect to PaySim
+' P0-5 FIXED: Disclosure renamed to "Mandatory Risk, Fee & Partner"
+
+left to right direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+
+skinparam usecase {
+  BackgroundColor #E8F0FE
+  BorderColor #1A73E8
+  FontColor #202124
+}
+
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #5F6368
+  FontColor #202124
+}
+
+skinparam rectangle {
+  BackgroundColor #F8F9FA
+  BorderColor #DADCE0
+  FontColor #202124
+  RoundCorner 8
+}
+
+skinparam arrow {
+  Color #5F6368
+  FontColor #5F6368
+  FontSize 10
+}
+
+skinparam note {
+  BackgroundColor #FFF8E1
+  BorderColor #F9AB00
+  FontSize 10
+}
+
+title Level 1 — Use Case Overview\nDigital Wallet with Transparent Round-Up Investing\n<size:10><i>Portfolio Prototype — All data simulated</i></size>
+
+' ===== PRIMARY ACTOR =====
+actor "User" as User
+
+' ===== SYSTEM BOUNDARY =====
+rectangle "Digital Wallet — Portfolio Prototype" {
+
+  usecase "Onboard to\nPrototype" as UC01
+  usecase "Configure\nRound-Up Rule" as UC02
+  usecase "Make Simulated\nTransaction" as UC03
+  usecase "View Money-State\nDashboard" as UC04
+  usecase "Manage\nPending Pot" as UC05
+  usecase "Review & Confirm\nSimulated Investment" as UC06
+  usecase "View Simulated\nInvestment Performance" as UC07
+  usecase "Manage\nRound-Up Rule" as UC08
+  usecase "Inspect Ledger\nEntry Details" as UC09
+  usecase "Browse Education\n& Support" as UC10
+
+  ' === Review Gate — mandatory disclosure ===
+  usecase "View Mandatory Risk,\nFee & Partner Disclosure" as UC06i
+
+  UC06 ..> UC06i : <<include>>
+}
+
+' ===== EXTERNAL SIMULATION ACTORS =====
+actor "Payment\nSimulation Service" as PaySim <<Simulated>>
+actor "Investment\nSimulation Partner" as InvSim <<Simulated>>
+
+' ===== USER ASSOCIATIONS (undirected — P0-1 fixed) =====
+User -- UC01
+User -- UC02
+User -- UC03
+User -- UC04
+User -- UC05
+User -- UC06
+User -- UC07
+User -- UC08
+User -- UC09
+User -- UC10
+
+' ===== EXTERNAL ACTOR ASSOCIATIONS =====
+' P0-3: Only Make Transaction uses PaySim (not Onboard)
+UC03 -- PaySim
+UC06 -- InvSim
+UC07 -- InvSim
+
+note bottom of PaySim
+  Generic simulated actors;
+  no identified or connected provider.
+end note
+
+@enduml

@@ -1,0 +1,74 @@
+@startuml Package_C_Investment_Review
+' ============================================================
+' Level 2 — Package C: Pending Pot & Simulated Investment
+' P0-5 FIXED: Disclosure merged to "Mandatory Risk, Fee & Partner"
+' CLARIFIED: "Review Pending Pot" (not "Manage")
+' Cancel has explicit extension-point condition
+' ============================================================
+
+left to right direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+
+skinparam usecase {
+  BackgroundColor #E8F0FE
+  BorderColor #1A73E8
+  FontColor #202124
+}
+
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #5F6368
+  FontColor #202124
+}
+
+skinparam rectangle {
+  BackgroundColor #F8F9FA
+  BorderColor #DADCE0
+  FontColor #202124
+  RoundCorner 8
+}
+
+skinparam arrow {
+  Color #5F6368
+  FontColor #5F6368
+  FontSize 10
+}
+
+title Level 2 — Package C: Pending Pot & Simulated Investment
+
+actor "User" as User
+actor "Investment\nSimulation Partner" as InvSim <<Simulated>>
+
+rectangle "Package C — Pending Pot & Simulated Investment" {
+
+  ' --- Pending Pot (review, not manage) ---
+  usecase "Review\nPending Pot" as C1
+  usecase "View Pending\nEntries" as C1a
+  usecase "Cancel Pending\nRound-Up Entry" as C1b
+
+  C1 ..> C1a  : <<include>>
+  C1b ..> C1  : <<extend>>\nat [entry selected,\nuser chooses cancel]
+
+  ' --- Investment Review Gate ---
+  usecase "Review & Confirm\nSimulated Investment" as C2
+  usecase "View Mandatory Risk,\nFee & Partner Disclosure" as C2a
+
+  C2 ..> C2a : <<include>>
+
+  ' --- Performance Tracking ---
+  usecase "View Simulated\nInvestment Performance" as C3
+}
+
+' Undirected associations (P0-1)
+User -- C1
+User -- C2
+User -- C3
+
+C2 -- InvSim
+C3 -- InvSim
+
+@enduml

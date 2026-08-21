@@ -1,0 +1,389 @@
+# DIGITAL WALLET — WIREFRAME / UI HANDOFF PACK v0.1
+
+**Ngôn ngữ:** Tiếng Việt, giữ nguyên các UI label tiếng Anh khi cần kiểm soát thuật ngữ.  
+**Mục đích:** Chuyển Use Case Specification thành đầu vào trực tiếp cho Low-Fidelity và Mid-Fidelity Wireframe.  
+**Phạm vi:** Portfolio prototype, simulation-only. Không xử lý tiền thật, không KYC thật, không bank linking, không QR payment thật, không investment execution thật.  
+**Source-of-truth nghiệp vụ:** `digital_wallet_use_case_spec_v0.1_vi.md`  
+**Nguồn đối chiếu:** Personas/User Journey, Discovery Decision Summary, Use Case Pack, BPMN workspace v2.
+
+---
+
+## 1. Kết luận handoff
+
+> **Wireframe có thể bắt đầu từ tài liệu này. Front-end chưa bắt đầu ở bước này.**
+
+Tài liệu này bổ sung phần còn thiếu giữa Use Case và Wireframe: danh sách màn hình, quan hệ điều hướng, state/action matrix, nội dung bắt buộc, microcopy, error/empty states và acceptance criteria cấp UI. Các mục chưa được chốt nghiệp vụ vẫn giữ nhãn **Hypothesis/Open Decision** và không được biến thành product rule.
+
+| Handoff target | Trạng thái |
+|---|---|
+| Low-Fidelity Wireframe | **Ready to start** |
+| Mid-Fidelity Wireframe | **Ready with demo fixture and open-decision markers** |
+| High-Fidelity UI | Cần chốt microcopy, visual tokens và các Open Decisions liên quan |
+| Front-end implementation | **Not ready yet**; cần Frontend Behavior Spec sau khi wireframe được duyệt |
+
+---
+
+## 2. Nguyên tắc thiết kế bắt buộc
+
+### 2.1. Tách money-state và rule-state
+
+Money-state ledger và rule-state là hai trục khác nhau, không được vẽ thành một chuỗi duy nhất.
+
+| Trục | State | Ý nghĩa UI |
+|---|---|---|
+| Money-state | `Wallet balance` | Simulated spending balance; không phải investment value |
+| Money-state | `Transaction posted` | Giao dịch mô phỏng đã được ghi nhận |
+| Money-state | `Round-up accrued` | Khoản làm tròn đã được tính từ transaction |
+| Money-state | `Pending pot` | Khoản đang chờ; **chưa invested** |
+| Money-state | `Ready for review` | User đã chủ động mở review; vẫn chưa invested |
+| Money-state | `Simulated invested value` | Giá trị đầu tư mô phỏng; có thể tăng hoặc giảm |
+| Rule-state | `Not configured` | Chưa có rule áp dụng |
+| Rule-state | `Active` | Round-up mới có thể được accrue |
+| Rule-state | `Paused` | Chặn round-up mới; không xóa pending/history |
+| Rule-state | `Resumed / Amended` | Rule được bật lại hoặc thay đổi phiên bản |
+
+### 2.1a. Canonical actor labels
+
+Dùng đúng ba tên actor sau trong Wireframe annotation, component naming, event label và Front-end Behavior Spec:
+
+| Actor label chuẩn | Vai trò UI/behavior |
+|---|---|
+| `User` | Người thao tác với prototype |
+| `Wallet Simulation` | Lớp mô phỏng profile, rule, transaction, round-up, pending pot và wallet ledger |
+| `Investment Simulation Partner` | Lớp mô phỏng disclosure và simulated result sau Confirm Simulation |
+
+Không dùng `Payment Simulation Service` trong baseline mới. Tên này là tên cũ và dễ làm người đọc hiểu đây là một payment gateway độc lập.
+
+### 2.2. Responsive/mobile hypothesis
+
+NFR-DW-07 từ Use Case Spec được đưa vào UI Handoff ở mức **Hypothesis / Design Implication**: Dashboard, Ledger Detail và Mandatory Disclosure Gate phải đọc được trên desktop portfolio viewport và một mobile-width reference. Chưa chốt breakpoint, grid system hoặc pixel value cụ thể; Wireframe không được tự biến một con số breakpoint thành requirement. Trước Mid-Fi cần xác nhận mobile là reference layout hay production-like responsive behavior.
+
+### 2.3. Không tạo “total available cash”
+
+Dashboard phải tách riêng Wallet, Pending Pot và Simulated Invested Value. Không dùng một con số tổng hợp khiến người dùng hiểu pending hoặc invested value là tiền có thể chi tiêu ngay.
+
+### 2.4. Review gate là user-triggered
+
+Pending pot chỉ chuyển sang `Ready for review` khi User chủ động bắt đầu review. Chỉ sau `Confirm Simulation` mới gọi Investment Simulation Partner. `Leave Funds in Pending Pot` không phải là `Cancel Pending Entry`.
+
+### 2.5. Simulation disclosure phải xuất hiện tại decision moment
+
+Dùng microcopy chuẩn sau trên các màn hình liên quan đến investment:
+
+> **This is a portfolio prototype. Balances and performance are simulated only; the app does not store, transfer, or invest real money.**
+
+Bản tiếng Việt tương ứng:
+
+> **Đây là prototype portfolio. Số dư và hiệu suất chỉ là dữ liệu mô phỏng; ứng dụng không lưu giữ, chuyển hoặc đầu tư tiền thật.**
+
+---
+
+## 3. Information Architecture và navigation
+
+### 3.1. Cấu trúc workspace
+
+```text
+Prototype Workspace
+├── Intro / How It Works
+├── Onboarding
+│   ├── Demo Profile
+│   └── Simulation Disclaimer
+├── Dashboard
+│   ├── Wallet simulated balance
+│   ├── Pending pot
+│   ├── Simulated invested value
+│   ├── Recent ledger activity
+│   └── Rule controls
+├── Rule Setup / Rule Control
+│   ├── Configure rule
+│   ├── Hypothetical preview (optional)
+│   ├── Pause / Resume / Amend
+│   └── Rule history & receipt
+├── Simulated Transaction
+│   ├── Create sample transaction
+│   └── Transaction receipt
+├── Pending Pot
+│   ├── Pending entries
+│   ├── Entry details
+│   ├── Start review
+│   └── Cancel entry
+├── Investment Review
+│   ├── Partner information
+│   ├── Fees / cost assumptions
+│   ├── Risk / value variability
+│   ├── Confirm simulation
+│   └── Leave funds pending
+├── Simulated Investment
+│   ├── Value / performance
+│   ├── History
+│   └── Source entries
+├── Ledger
+│   └── Entry detail / traceability
+└── Education / Help
+    ├── How It Works
+    ├── Partner Information
+    ├── Risk & Legal Context
+    └── FAQ / Help Content
+```
+
+### 3.2. Entry points và route map
+
+| ID | Entry point | Mở tới | Loại surface | Exit chính |
+|---|---|---|---|---|
+| NAV-01 | Intro / How It Works (S-00) | Demo Onboarding (S-01) | Full page | Continue |
+| NAV-02 | Demo Onboarding (S-01) | Simulation Disclaimer (S-02) | Full page | Create Demo Profile |
+| NAV-03 | Simulation Disclaimer (S-02) | Dashboard (S-03) hoặc Rule Setup (S-04) | Full page | Acknowledge → Continue |
+| NAV-04 | Dashboard (S-03) | Rule Setup (S-04) | Full page hoặc right panel | Save / Cancel |
+| NAV-05 | Dashboard (S-03) | Create Simulated Transaction (S-07) | Modal hoặc full page | Submit / Cancel |
+| NAV-06 | Transaction receipt (S-08) | Ledger detail (S-10) | Drawer | Close / Back |
+| NAV-07 | Dashboard (S-03) | Pending Pot (S-09) | Full page hoặc panel | Start Review / Cancel Entry |
+| NAV-08 | Pending Pot (S-09) | Investment Review (S-11) | Full page hoặc modal step | Confirm / Leave Pending |
+| NAV-09 | Investment Review (S-11) | Simulated Investment (S-12) | Full page | View history / Dashboard |
+| NAV-10 | Dashboard (S-03) | Rule Control (S-06) | Full page hoặc panel | Pause / Resume / Amend |
+| NAV-11 | Dashboard / Ledger | Ledger detail (S-10) | Drawer | Close / Back |
+| NAV-12 | Header / Help | Education / Help (S-13) | Full page | Back |
+
+`Full page`, `modal`, `drawer` là đề xuất layout cho Wireframe, không phải requirement kỹ thuật. Nếu visual design chọn surface khác nhưng vẫn giữ entry/exit/action semantics thì không tạo scope change.
+
+---
+
+## 4. Screen Inventory
+
+| Screen ID | Tên màn hình | Mục đích | Primary action | Required states |
+|---|---|---|---|---|
+| S-00 | Intro / How It Works | Giải thích round-up bằng ví dụ `VND 47,000 → VND 50,000 → VND 3,000` | Continue | First visit, revisit |
+| S-01 | Demo Onboarding | Tạo demo profile bằng synthetic data; sau khi tạo profile đi tới S-02 | Create Demo Profile | Empty, created, error |
+| S-02 | Simulation Disclaimer | Màn hình disclosure độc lập, bắt buộc trước khi vào Dashboard/Rule Setup | Acknowledge / Continue | Unread, acknowledged |
+| S-03 | Dashboard | Hiển thị money-state và rule-state riêng | Review Pending Pot / Manage Rule | No profile, normal, no data, unavailable |
+| S-04 | Rule Setup | Chọn rounding method, cap và xem disclaimer | Activate / Save Rule | Not configured, draft, invalid input |
+| S-05 | Hypothetical Preview | Xem ví dụ trước khi lưu rule; không ghi ledger | Back to Setup | Preview requested, invalid preview |
+| S-06 | Rule Control & Receipt | Pause/resume/amend và xem effective time | Pause / Resume / Save Amendment | Active, paused, amended, confirmation |
+| S-07 | Create Simulated Transaction | Tạo transaction mẫu | Create Transaction | Valid, invalid, service unavailable |
+| S-08 | Transaction Receipt | Hiển thị transaction và applied round-up | View Ledger Detail | Round-up applied, no component, error |
+| S-09 | Pending Pot | Xem subtotal, source entries và actions | Start Review / Cancel Entry | Pending, empty, cancelled history |
+| S-10 | Ledger Entry Detail | Trace entry → source transaction → rule/formula/timestamp | Back / View Source | Full trace, partial trace, unknown |
+| S-11 | Investment Review & Disclosure | Hiển thị partner, fee/cost, risk và value variability | Confirm Simulation / Leave Pending | Ready for review, unread disclosure, unavailable |
+| S-12 | Simulated Investment Value | Hiển thị simulated value/performance, history và source | View Source / Dashboard | Value up, value down, no history, unavailable |
+| S-13 | Education / Help | Nội dung tĩnh về mechanism, partner, risk, FAQ | Select topic | Topic list, topic content, no live support |
+
+**Minimum wireframe set:** S-00, S-01, S-02, S-03, S-04, S-05, S-06, S-07, S-08, S-09, S-10, S-11, S-12 và S-13. Có thể vẽ một số màn hình dưới dạng panel/modal trong low-fi, nhưng không được bỏ các state và action tương ứng.
+
+---
+
+## 5. Screen-level requirements
+
+### S-00 — Intro / How It Works
+
+Màn hình phải giải thích cơ chế bằng một phép tính cụ thể, có `Simulation Only` badge và phân biệt rõ `round-up` với `return`. Không được hiển thị performance hoặc claim về lợi nhuận ở màn hình này.
+
+### S-01 — Demo Onboarding
+
+Màn hình chỉ tạo demo profile bằng synthetic data. Không yêu cầu, mô phỏng hoặc gợi ý real KYC, real bank linking, payment credential hoặc investment account. Sau khi tạo profile, UI luôn dẫn tới Simulation Disclaimer (S-02); User chỉ vào Dashboard hoặc Rule Setup sau khi acknowledge.
+
+### S-02 — Simulation Disclaimer
+
+Đây là màn hình disclosure độc lập, xuất hiện sau khi tạo demo profile và trước khi User vào Dashboard hoặc bắt đầu cấu hình rule. Màn hình dùng copy chuẩn ở mục 2.5. Action `Acknowledge` chỉ ghi nhận trạng thái đã đọc trong demo; không phải legal consent cho một dịch vụ thật. Nếu User đã acknowledge, các màn hình sau chỉ dùng compact reminder/link, không lặp lại toàn bộ full-page gate.
+
+### S-03 — Dashboard
+
+Thứ tự đọc bắt buộc là: **Wallet — simulated spending balance → Round-up pending pot — not invested → Simulated invested value — may rise or fall → ba ledger updates gần nhất → rule controls**. Dashboard phải hiển thị rule-state (`Active`/`Paused`) riêng với money-state. Nếu không có pending entry, dùng empty state không đề cập threshold chưa chốt.
+
+### S-04 — Rule Setup
+
+Màn hình gồm rounding method, cap control, hypothetical preview option, compact simulation reminder/link và Activate/Save action. S-04 không phải một disclosure gate thứ hai; full-page disclosure chỉ nằm ở S-02, còn S-04 nhắc lại boundary bằng badge/link để User có thể xem lại. Cap là control của MVP, nhưng không tự đặt giá trị như fact nếu decision cụ thể chưa được chốt. Preview là tùy chọn và không tạo transaction, pending pot hoặc ledger event.
+
+### S-05 — Hypothetical Preview
+
+Màn hình phải có label `Example only / Ví dụ mô phỏng`, hiển thị input rule và output calculation. Preview không được trông giống transaction receipt và không được làm thay đổi dashboard total.
+
+### S-06 — Rule Control & Receipt
+
+Màn hình phải hiển thị rule version, current rule-state, cap nếu có, effective time, action history và receipt sau Pause/Resume/Amend. Pause phải giải thích: **“Stops new round-ups after this time. Existing pending entries and history remain unchanged.”**
+
+### S-07 — Create Simulated Transaction
+
+Form chỉ nhận dữ liệu transaction demo. Khi rule-state active, transaction có thể tạo round-up component; khi paused, transaction có thể được ghi nhận nhưng không accrue round-up mới nếu flow simulator cho phép. Validation không được tạo success event giả khi input/service lỗi.
+
+### S-08 — Transaction Receipt
+
+Receipt phải hiển thị transaction amount, source, timestamp, simulation label, applied rule và round-up amount nếu có. Nếu không có round-up component, hiển thị `No round-up component for this transaction` thay vì để trống.
+
+### S-09 — Pending Pot
+
+Màn hình phải hiển thị subtotal `Pending — not invested`, last update, source entries và actions `Start Review` và `Cancel Entry`. Cancel và Leave Pending không được xuất hiện như cùng một action. Cancellation phải giữ history; cách biểu diễn total sau cancel theo OD-09.
+
+### S-10 — Ledger Entry Detail
+
+Màn hình phải cho phép trace theo thứ tự: current state → source transaction → applied rule → formula/amount → timestamps → event history. Với entry không có round-up component, hiển thị `Not applicable` và lý do. Với partial/unknown trace, không suy đoán dữ liệu còn thiếu.
+
+### S-11 — Investment Review & Disclosure
+
+Màn hình phải hiển thị pending amount, `Ready for review`, simulated investment partner role, fee/cost assumptions, risk, value variability và simulation-only disclosure trước action Confirm. `Confirm Simulation` và `Leave Funds in Pending Pot` phải có wording, confirmation và post-state khác nhau. Investment Simulation Partner không xuất hiện trong flow trước Confirm.
+
+### S-12 — Simulated Investment Value
+
+Màn hình phải dùng nhãn `Simulated investment`, hiển thị value/performance history, source entries, timestamp và cảnh báo value có thể tăng hoặc giảm. Không dùng `Available cash`, `Withdraw`, `Guaranteed return` hoặc wording tương đương nếu chưa có Use Case riêng được chốt.
+
+### S-13 — Education / Help
+
+Nội dung là static content view gồm How It Works, Partner Information, Risk & Legal Context và FAQ/Help. Không hiển thị Support/Admin workflow, chatbot hoặc live complaint process trong baseline hiện tại.
+
+---
+
+## 6. State–Action Matrix
+
+| State | Hiển thị bắt buộc | User được làm gì | User không được làm gì | Next state / effect |
+|---|---|---|---|---|
+| `Not configured` | Rule chưa thiết lập | Configure rule, xem preview | Tạo round-up mới | Draft / Active |
+| `Active` | Rule active, cap nếu có, effective time | Pause, amend, create transaction | — | Paused / amended / transaction posted |
+| `Paused` | Rule paused, pause receipt, history intact | Resume, amend, view pending | Accrue round-up mới; hiểu là pending bị hủy | Active / amended |
+| `Transaction posted` | Amount, source, timestamp | View receipt, open ledger | Gọi là investment | Round-up accrued hoặc no component |
+| `Round-up accrued` | Formula, amount, source transaction | View calculation, open pending | Gọi là invested | Pending pot |
+| `Pending pot` | `Pending — not invested`, subtotal, last update | Start Review, Cancel Entry | Confirm investment ngay trên list nếu chưa xem disclosure | Ready for review / cancelled |
+| `Ready for review` | Partner, fee/cost, risk, variability, disclosure | Confirm Simulation, Leave Funds Pending | Gọi là invested trước confirm | Simulated invested value / pending remains |
+| `Simulated invested value` | `Simulated investment`, performance/history, risk label | View source/history, return dashboard | Dùng như wallet cash hoặc guaranteed return | Value history update / dashboard |
+| `Cancelled` | Cancellation receipt/event, source history | Drill down history | Cancel lần hai; coi như pending active | Historical terminal state |
+| `Unavailable / Unknown` | Lý do unavailable, thời điểm, retry | Retry, leave pending, inspect remaining trace | Hiển thị dữ liệu cũ như current/success | Available / pending / unknown |
+
+### 6.1. Action distinction matrix
+
+| Action | Khi nào dùng | Có gửi partner request không? | Có xóa history không? | Kết quả UI |
+|---|---|---:|---:|---|
+| `Start Review` | User muốn xem disclosure của pending pot | Không | Không | Entry hiển thị `Ready for review` |
+| `Confirm Simulation` | Sau khi User đã xem disclosure | Có, chỉ trong simulation layer | Không | Simulated invested value hoặc unavailable |
+| `Leave Funds in Pending Pot` | User không confirm tại review gate | Không | Không | Entry vẫn pending |
+| `Cancel Entry` | User hủy pending entry | Không | Không | Cancellation event; total theo OD-09 |
+| `Pause Rule` | User dừng round-up mới | Không | Không | Rule-state `Paused`; pending unchanged |
+| `Resume Rule` | User bật lại rule | Không | Không | Rule-state `Active` |
+| `Amend Rule` | User đổi rule/cap | Không | Không | New rule version/effective time |
+
+---
+
+## 7. Required microcopy
+
+| Context | English label/copy | Bản tiếng Việt đề xuất |
+|---|---|---|
+| Global badge | `Simulation Only` | `Chỉ là mô phỏng` |
+| Wallet card | `Wallet — simulated spending balance` | `Ví — số dư chi tiêu mô phỏng` |
+| Pending card | `Pending — not invested` | `Đang chờ — chưa đầu tư` |
+| Review state | `Ready for review` | `Sẵn sàng để bạn xem xét` |
+| Investment card | `Simulated investment — value may rise or fall` | `Đầu tư mô phỏng — giá trị có thể tăng hoặc giảm` |
+| Preview | `Example only` | `Chỉ là ví dụ` |
+| Round-up formula | `VND 47,000 → VND 50,000 → VND 3,000 round-up` | `47.000đ → 50.000đ → làm tròn 3.000đ` |
+| Review CTA | `Confirm Simulation` | `Xác nhận mô phỏng` |
+| Leave pending CTA | `Leave Funds in Pending Pot` | `Giữ khoản tiền ở Pending Pot` |
+| Cancel CTA | `Cancel Entry` | `Hủy entry đang chờ` |
+| Pause effect | `Stops new round-ups after this time. Existing pending entries and history remain unchanged.` | `Dừng các khoản làm tròn mới sau thời điểm này. Các entry đang chờ và lịch sử hiện có không thay đổi.` |
+| No calculation | `No round-up component for this transaction.` | `Giao dịch này không có khoản làm tròn.` |
+| No pending | `No pending round-ups yet. Create a simulated transaction to see the flow.` | `Chưa có khoản làm tròn nào đang chờ. Hãy tạo một giao dịch mô phỏng để xem luồng hoạt động.` |
+| Unavailable | `Simulation data is temporarily unavailable. No new value was created.` | `Dữ liệu mô phỏng tạm thời không khả dụng. Không có giá trị mới nào được tạo.` |
+| No guaranteed return | `This value is simulated and is not a guaranteed return.` | `Giá trị này chỉ là mô phỏng và không phải lợi nhuận được bảo đảm.` |
+
+Không dùng các từ `profit guaranteed`, `cash available`, `withdraw investment`, `real portfolio`, `deposit`, `settlement` hoặc wording khiến User hiểu prototype đang giữ/chuyển/đầu tư tiền thật.
+
+---
+
+## 8. Error, empty và recovery states
+
+| Screen | State | Nội dung cần thấy | Primary recovery |
+|---|---|---|---|
+| Onboarding | No demo profile | Simulation Only + Create Demo Profile | Create profile |
+| Dashboard | No transaction | Wallet state vẫn hiển thị; Recent activity empty | Create simulated transaction |
+| Dashboard | No pending entry | Không hiển thị threshold giả | Tạo transaction khi rule active |
+| Dashboard | Simulation unavailable | Unknown/unavailable, last update nếu có | Retry |
+| Rule setup | Invalid input | Inline validation, không ghi event | Sửa field |
+| Rule control | Pause confirmation | Effective time và pending/history impact | Confirm hoặc cancel |
+| Transaction | Payment simulator unavailable | Không tạo receipt success giả | Retry hoặc dùng fixture đã đánh dấu |
+| Transaction | No round-up component | Receipt vẫn tồn tại, calculation `Not applicable` | View source |
+| Pending pot | Partial trace | Hiển thị phần trace còn lại, không suy đoán | View history / retry |
+| Pending pot | Cancel confirmation | Nêu rõ Cancel khác Leave Pending; post-state theo OD-09 | Confirm hoặc cancel |
+| Review | Disclosure unread | Confirm disabled hoặc yêu cầu acknowledge, tùy wireframe decision | Read/acknowledge |
+| Review | Partner unavailable | Giữ pending/review state, không tạo invested value giả | Retry / Leave Pending |
+| Investment | Value down | Neutral wording, không gọi là lỗi hoặc guaranteed loss | View history |
+| Education | Topic unavailable | Static unavailable message | Back / retry |
+
+---
+
+## 9. Demo fixture tối thiểu cho Wireframe
+
+Bộ dữ liệu dưới đây là **synthetic fixture**, không phải dữ liệu thật và không phải business threshold.
+
+| Fixture ID | Dữ liệu | State / mục đích |
+|---|---|---|
+| F-01 | Demo profile `Minh Demo` | Onboarding completed |
+| F-02 | Wallet balance `VND 2,450,000` | Wallet card; số mô phỏng |
+| F-03 | Transaction `VND 47,000`, timestamp mẫu | Transaction posted |
+| F-04 | Formula `47,000 → 50,000 → 3,000` | Round-up accrued |
+| F-05 | Sáu round-up entries tổng `VND 18,000`, mỗi entry liên kết một transaction | Pending reconcile scenario của Hương |
+| F-06 | Một entry đã cancel, có cancellation receipt nhưng vẫn còn history | Cancel flow |
+| F-07 | Một pending total ở `Ready for review` | Review gate |
+| F-08 | Simulated partner card + fee/risk placeholders có label `Example / Hypothesis` | Mandatory disclosure |
+| F-09 | Simulated invested value có history tăng và giảm | Performance neutrality |
+| F-10 | Rule `Paused`, effective time và pause receipt | Rule control |
+
+Các con số trên chỉ là fixture để vẽ và test interaction. Không được biến chúng thành minimum threshold, fee policy, return assumption hoặc production rule.
+
+---
+
+## 10. UI acceptance criteria
+
+| ID | Tiêu chí kiểm tra |
+|---|---|
+| UI-AC-01 | Người dùng nhìn thấy `Simulation Only` ở Intro/Onboarding và trong workspace chính. |
+| UI-AC-02 | Dashboard hiển thị Wallet, Pending Pot và Simulated Invested Value thành ba vùng hoặc card riêng; không có total available cash. |
+| UI-AC-03 | Dashboard hiển thị rule-state riêng với money-state và có control phù hợp theo `Active`/`Paused`. |
+| UI-AC-04 | Người dùng có thể trace một pending entry về source transaction, applied rule, formula và timestamp. |
+| UI-AC-05 | Hypothetical Preview có `Example only` và không làm thay đổi ledger/dashboard totals. |
+| UI-AC-06 | `Start Review` chỉ tạo `Ready for review`; không gọi Investment Simulation Partner. |
+| UI-AC-07 | `Confirm Simulation` chỉ khả dụng sau mandatory disclosure và tạo simulated value hoặc trạng thái unavailable rõ ràng. |
+| UI-AC-08 | `Leave Funds in Pending Pot` không gửi request và giữ entry ở pending. |
+| UI-AC-09 | `Cancel Entry` khác với `Leave Funds in Pending Pot` về label, confirmation, receipt và post-state. |
+| UI-AC-10 | Pause chặn round-up mới sau effective time nhưng không hủy pending entry, không xóa history và không làm mất simulated invested value. |
+| UI-AC-11 | Simulated invested value không được hiển thị như wallet cash, withdrawable balance hoặc guaranteed return. |
+| UI-AC-12 | Khi service/partner unavailable, UI không hiển thị success giả hoặc dữ liệu cũ như dữ liệu hiện tại. |
+| UI-AC-13 | Mọi state quan trọng có text label; không dựa chỉ vào màu sắc. |
+| UI-AC-14 | Người dùng có thể quay lại dashboard mà không mất context sau khi đóng drawer/modal hoặc hoàn tất action. |
+| UI-AC-15 | Static FAQ/Help không tạo live support/admin workflow. |
+| UI-AC-16 | Dashboard, Ledger Detail và Mandatory Disclosure Gate vẫn đọc được ở desktop portfolio viewport và mobile-width reference; mọi breakpoint cụ thể phải được đánh dấu là Hypothesis nếu chưa được chốt. |
+
+---
+
+## 11. Traceability tới nguồn
+
+| UI Handoff section | Nguồn chính |
+|---|---|
+| Money-state và rule-state | Use Case Spec v0.1; Personas/User Journey |
+| Dashboard hierarchy | Personas/User Journey mục Minimum Dashboard Information Hierarchy |
+| Review gate và partner boundary | Discovery Decision Summary; Use Case Pack; BPMN v2 |
+| Pause/cancel/leave pending distinction | Use Case Pack; BPMN v2; Personas/User Journey |
+| Microcopy simulation-only | Personas/User Journey; Discovery Decision Summary |
+| Error/empty/recovery | Use Case Spec v0.1; BPMN exception flows |
+| Fixture F-05 reconcile scenario | Personas/User Journey — Hương critical variation |
+| Responsive behavior | Use Case Spec NFR-DW-07; Hypothesis / Design Implication |
+
+---
+
+## 12. Điều kiện bàn giao sang Wireframe và FE
+
+### 12.1. Wireframe
+
+Wireframe có thể bắt đầu ngay từ bộ màn hình S-00 đến S-13. Low-fi có thể gộp một số surface thành modal/drawer để giảm số artboard, nhưng phải thể hiện đủ các state/action trong Screen Inventory và State–Action Matrix.
+
+### 12.2. Trước khi duyệt Mid-Fidelity
+
+Cần xác nhận các Open Decisions ảnh hưởng trực tiếp đến UI. Những quyết định đã có trong baseline gồm OD-03 về thời điểm cancel, OD-04 và OD-10 về processing/value timing, OD-08 về fee/cost fixture và OD-09 về post-cancel total.
+
+| Decision | Vấn đề cần chốt | Ảnh hưởng UI | Có chặn Low-Fi không? |
+|---|---|---|---|
+| OD-05 | Resume/amend có cần hiển thị lại disclosure ở S-06 hay chỉ dùng compact reminder? | S-06 confirmation, reminder/link và receipt | Không; Low-Fi dùng `Open Decision` marker |
+| OD-06 | Pending entry mới có cần badge/notification trên Dashboard không? | Dashboard header, pending card và entry point tới S-09 | Không; có thể vẽ cả trạng thái có/không badge |
+| OD-07 | Demo data có reset giữa các phiên không; có cần nút `Reset Demo` không? | Workspace controls, empty state và session behavior | Không cho Wireframe; cần chốt trước Front-end Behavior Spec |
+| NFR-DW-07 | Responsive/mobile là reference layout hay behavior gần production; breakpoint nào được dùng? | Canvas width, stacking, disclosure readability và ledger detail | Không cho Low-Fi; cần chốt trước Mid-Fi |
+
+Các quyết định chưa chốt không được tự biến thành requirement. Wireframe phải đánh dấu rõ bằng `Open Decision` hoặc `Example/Hypothesis`; nếu chọn minh họa tạm thời thì phải ghi lại lựa chọn đó trong annotation.
+
+### 12.3. Trước khi bắt đầu Front-end
+
+Cần tạo thêm `digital_wallet_frontend_behavior_spec_v0.1.md` gồm route map cuối, state constants, transition/event contract, fixture schema, persistence/reset behavior, loading/retry behavior, component responsibilities và test cases. Không được bắt đầu FE chỉ từ Use Case Spec hoặc Wireframe Handoff Pack.
+
+> **Final handoff decision:** Bộ tài liệu hiện đã đủ để bắt đầu Wireframe/UI có kiểm soát. Nó chưa phải đặc tả Front-end và không được dùng để mở rộng thành hệ thống tài chính thực tế.

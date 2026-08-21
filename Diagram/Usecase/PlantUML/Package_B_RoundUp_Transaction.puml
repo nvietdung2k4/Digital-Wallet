@@ -1,0 +1,80 @@
+@startuml Package_B_RoundUp_Transaction
+' ============================================================
+' Level 2 — Package B: Round-Up Rule & Simulated Transaction
+' P0-2 FIXED: Removed "Manage Round-Up Rule" wrapper;
+'   User associates directly with Pause/Resume/Amend
+' COVERAGE: Added Activate Round-Up; Cap is <<extend>> (optional)
+' ============================================================
+
+left to right direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+
+skinparam usecase {
+  BackgroundColor #E8F0FE
+  BorderColor #1A73E8
+  FontColor #202124
+}
+
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #5F6368
+  FontColor #202124
+}
+
+skinparam rectangle {
+  BackgroundColor #F8F9FA
+  BorderColor #DADCE0
+  FontColor #202124
+  RoundCorner 8
+}
+
+skinparam arrow {
+  Color #5F6368
+  FontColor #5F6368
+  FontSize 10
+}
+
+title Level 2 — Package B: Round-Up Rule & Simulated Transaction
+
+actor "User" as User
+actor "Payment\nSimulation Service" as PaySim <<Simulated>>
+
+rectangle "Package B — Round-Up Rule & Simulated Transaction" {
+
+  ' --- Configure Round-Up ---
+  usecase "Configure\nRound-Up Rule" as B1
+  usecase "Preview Round-Up\nwith Example" as B1a
+  usecase "Set Round-Up Cap\n(Weekly / Monthly)" as B1b
+  usecase "Activate\nRound-Up" as B1c
+
+  B1 ..> B1a : <<include>>
+  B1 ..> B1c : <<include>>
+  B1b ..> B1  : <<extend>>\nat [cap setup]
+
+  ' --- Transaction ---
+  usecase "Make Simulated\nTransaction" as B2
+
+  ' --- P0-2 FIXED: Direct associations, no "Manage" wrapper ---
+  usecase "Pause\nRound-Up" as B3a
+  usecase "Resume\nRound-Up" as B3b
+  usecase "Amend\nRound-Up Cap" as B3c
+
+  ' --- Rule History ---
+  usecase "View Rule Change\nHistory & Receipts" as B4
+}
+
+' Undirected associations (P0-1)
+User -- B1
+User -- B2
+User -- B3a
+User -- B3b
+User -- B3c
+User -- B4
+
+B2 -- PaySim
+
+@enduml

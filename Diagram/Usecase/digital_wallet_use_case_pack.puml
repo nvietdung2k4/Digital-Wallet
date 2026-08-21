@@ -1,0 +1,270 @@
+' Digital Wallet with Transparent Round-Up Investing — Use Case Pack
+' Portfolio prototype | Simulation only
+' This master file contains five independently renderable diagrams.
+
+@startuml 01_Level_1_Overview
+' Level 1 — Use Case Overview
+' Digital Wallet with Transparent Round-Up Investing
+
+!theme plain
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+skinparam usecase {
+  BackgroundColor #EAF3FF
+  BorderColor #2F6FAE
+  ArrowColor #586174
+}
+skinparam actor {
+  BorderColor #303846
+  FontColor #303846
+}
+
+actor "User" as User
+actor "Payment Simulation\nService" as PaySim
+actor "Investment Simulation\nPartner" as InvSim
+
+rectangle "Digital Wallet — Portfolio Prototype\nAll data simulated; no real payment, KYC or investment execution" as System {
+  usecase "Onboard to Prototype" as UC01
+  usecase "Configure Round-Up Rule" as UC02
+  usecase "Make Simulated Transaction" as UC03
+  usecase "View Money-State Dashboard" as UC04
+  usecase "Manage Pending Pot" as UC05
+  usecase "Review & Confirm\nSimulated Investment" as UC06
+  usecase "View Simulated\nInvestment Performance" as UC07
+  usecase "Manage Round-Up Rule\n(Pause / Resume / Amend)" as UC08
+  usecase "Inspect Ledger\nEntry Details" as UC09
+  usecase "Browse Education\n& Support" as UC10
+
+  usecase "Review mandatory risk, fee\n& partner disclosure" as UC06i
+  UC06 .> UC06i : <<include>>
+}
+
+User -- UC01
+User -- UC02
+User -- UC03
+User -- UC04
+User -- UC05
+User -- UC06
+User -- UC07
+User -- UC08
+User -- UC09
+User -- UC10
+
+PaySim -- UC03
+InvSim -- UC06
+InvSim -- UC07
+
+note right of PaySim
+Generic simulated service;
+not an identified provider.
+end note
+
+note right of InvSim
+Reference-data actor only;
+no live investment execution.
+end note
+@enduml
+
+
+@startuml 02_Package_A_Onboarding_Account
+' Level 2 — Package A: Onboarding & Account
+
+!theme plain
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+skinparam usecase {
+  BackgroundColor #EAF3FF
+  BorderColor #2F6FAE
+  ArrowColor #586174
+}
+
+actor "User" as User
+
+rectangle "Digital Wallet — Portfolio Prototype\nPackage A: Onboarding & Account" as System {
+  usecase "Onboard to Prototype" as A1
+  usecase "Complete demo identity profile\n(simulation only — no real KYC)" as A1a
+  usecase "Accept simulation disclaimer\n& view simulation badge" as A1b
+  usecase "View profile &\nsimulation badge" as A2
+
+  A1 .> A1a : <<include>>
+  A1 .> A1b : <<include>>
+}
+
+User -- A1
+User -- A2
+
+legend bottom
+  Prototype scope: no real KYC evidence, payment account,
+  transaction or investment execution.
+endlegend
+@enduml
+
+
+@startuml 03_Package_B_Roundup_Transaction
+' Level 2 — Package B: Round-Up Rule & Simulated Transaction
+
+!theme plain
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+skinparam usecase {
+  BackgroundColor #EAF3FF
+  BorderColor #2F6FAE
+  ArrowColor #586174
+}
+
+actor "User" as User
+actor "Payment Simulation\nService" as PaySim
+
+rectangle "Digital Wallet — Portfolio Prototype\nPackage B: Round-Up Rule & Simulated Transaction" as System {
+  usecase "Configure Round-Up Rule" as B1
+  usecase "Preview Round-Up\nwith Example" as B1a
+  usecase "Set or amend round-up cap\n(weekly / monthly)" as B1b
+
+  usecase "Make Simulated\nTransaction" as B2
+
+  usecase "Manage Round-Up Rule" as B3
+  usecase "Activate Round-Up" as B3a
+  usecase "Pause Round-Up" as B3b
+  usecase "Resume Round-Up" as B3c
+  usecase "Amend Round-Up Rule\nor Cap" as B3d
+  usecase "View Rule Change\nHistory & Receipts" as B4
+
+  B1 .> B1a : <<include>>
+  B1b -|> B1
+
+  B3a -|> B3
+  B3b -|> B3
+  B3c -|> B3
+  B3d -|> B3
+}
+
+User -- B1
+User -- B2
+User -- B3
+User -- B4
+PaySim -- B2
+
+note right of B1b
+Optional safeguard.
+A cap is shown before activation.
+end note
+
+legend bottom
+  Payment Simulation Service: demonstration transaction events only;
+  no payment is submitted.
+endlegend
+@enduml
+
+
+@startuml 04_Package_C_Pending_Pot_Investment
+' Level 2 — Package C: Pending Pot & Simulated Investment
+
+!theme plain
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+skinparam usecase {
+  BackgroundColor #EAF3FF
+  BorderColor #2F6FAE
+  ArrowColor #586174
+}
+
+actor "User" as User
+actor "Investment Simulation\nPartner" as InvSim
+
+rectangle "Digital Wallet — Portfolio Prototype\nPackage C: Pending Pot & Simulated Investment" as System {
+  usecase "Manage Pending Pot" as C1
+  usecase "View Pending Entries" as C1a
+  usecase "Cancel Pending\nRound-Up Entry" as C1b
+
+  usecase "Review & Confirm\nSimulated Investment" as C2
+  usecase "Review mandatory risk, fee\n& partner disclosure" as C2a
+  usecase "Confirm simulated\ninvestment" as C2b
+  usecase "Leave funds in\npending pot" as C2c
+
+  usecase "View Simulated\nInvestment Performance" as C3
+
+  C1 .> C1a : <<include>>
+  C2 .> C2a : <<include>>
+  C2 .> C2b : <<include>>
+  C2c .> C2 : <<extend>>
+}
+
+User -- C1
+User -- C1b
+User -- C2
+User -- C3
+InvSim -- C2
+InvSim -- C3
+
+note right of C2c
+Extension point: after the
+mandatory review has been viewed.
+end note
+
+legend bottom
+  Confirmation updates simulated states only;
+  pending-pot and invested values are not real assets.
+endlegend
+@enduml
+
+
+@startuml 05_Package_D_Ledger_Dashboard_Education
+' Level 2 — Package D: Ledger, Dashboard & Education
+
+!theme plain
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+skinparam usecase {
+  BackgroundColor #EAF3FF
+  BorderColor #2F6FAE
+  ArrowColor #586174
+}
+
+actor "User" as User
+
+rectangle "Digital Wallet — Portfolio Prototype\nPackage D: Ledger, Dashboard & Education" as System {
+  usecase "View Money-State\nDashboard" as D1
+
+  usecase "Inspect Ledger\nEntry Details" as D2
+  usecase "Trace to source\ntransaction" as D2a
+  usecase "View round-up calculation\n(if applicable)" as D2b
+
+  usecase "Browse Education\n& Support" as D3
+  usecase "View How It Works" as D3a
+  usecase "Explore generic partner\ninformation" as D3b
+  usecase "View risk & legal\ndisclosure" as D3c
+  usecase "Access FAQ & Support\n(simulated)" as D3d
+
+  D2 .> D2a : <<include>>
+  D2 .> D2b : <<include>>
+
+  D3a -|> D3
+  D3b -|> D3
+  D3c -|> D3
+  D3d -|> D3
+}
+
+User -- D1
+User -- D2
+User -- D3
+
+note right of D2b
+Ledger entries that are not round-ups
+show “not applicable” rather than a formula.
+end note
+
+legend bottom
+  Education and generic disclosure do not replace the mandatory
+  risk, fee and partner review in Package C.
+endlegend
+@enduml

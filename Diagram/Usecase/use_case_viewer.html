@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Use Case Diagrams — Digital Wallet with Transparent Round-Up Investing</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #0d1117;
+      color: #c9d1d9;
+      line-height: 1.7;
+    }
+    .container { max-width: 1600px; margin: 0 auto; padding: 2rem 3rem; }
+
+    /* Header */
+    .page-header {
+      text-align: center;
+      padding: 3rem 0 2rem;
+      border-bottom: 1px solid #21262d;
+      margin-bottom: 1rem;
+    }
+    .page-header h1 { font-size: 2rem; font-weight: 700; color: #58a6ff; letter-spacing: -0.02em; }
+    .page-header .subtitle { font-size: 1rem; color: #8b949e; margin-top: 0.5rem; }
+
+    /* Navigation */
+    .nav-bar {
+      display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;
+      padding: 1rem 0; position: sticky; top: 0;
+      background: rgba(13, 17, 23, 0.95); backdrop-filter: blur(8px);
+      z-index: 100; border-bottom: 1px solid #21262d;
+    }
+    .nav-bar a {
+      color: #8b949e; text-decoration: none; padding: 0.4rem 1rem;
+      border-radius: 6px; font-size: 0.85rem; font-weight: 500; transition: all 0.2s;
+    }
+    .nav-bar a:hover { background: #21262d; color: #58a6ff; }
+
+    /* Sections */
+    .section { margin: 3rem 0; }
+    .section-title {
+      font-size: 1.5rem; font-weight: 700; color: #f0f6fc;
+      margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.75rem;
+    }
+    .section-desc { color: #8b949e; font-size: 0.95rem; margin-bottom: 1.5rem; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; padding: 0.15rem 0.6rem;
+      border-radius: 12px; font-size: 0.7rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .badge-l1 { background: #1f6feb; color: #fff; }
+    .badge-l2 { background: #238636; color: #fff; }
+
+    /* Diagram Cards */
+    .diagram-card {
+      background: #161b22; border: 1px solid #30363d; border-radius: 12px;
+      padding: 2rem; margin: 1.5rem 0; overflow-x: auto; transition: border-color 0.3s;
+    }
+    .diagram-card:hover { border-color: rgba(88, 166, 255, 0.2); }
+    .diagram-card .mermaid { display: flex; justify-content: center; }
+
+    /* Grid */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media (max-width: 1200px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .package-card {
+      background: #161b22; border: 1px solid #30363d; border-radius: 12px;
+      padding: 1.5rem; transition: border-color 0.3s;
+    }
+    .package-card:hover { border-color: rgba(35, 134, 54, 0.6); }
+    .package-title { font-size: 1.1rem; font-weight: 600; color: #7ee787; margin-bottom: 1rem; }
+    .package-card .mermaid { display: flex; justify-content: center; }
+
+    /* Note */
+    .note-box {
+      background: #1c2128; border-left: 3px solid #58a6ff;
+      border-radius: 0 8px 8px 0; padding: 1rem 1.5rem;
+      margin: 1.5rem 0; font-size: 0.9rem; color: #8b949e;
+    }
+    .note-box strong { color: #c9d1d9; }
+
+    /* Legend */
+    .legend {
+      display: flex; gap: 2rem; flex-wrap: wrap; padding: 1rem 1.5rem;
+      background: #161b22; border: 1px solid #30363d; border-radius: 8px;
+      margin: 1rem 0; font-size: 0.85rem;
+    }
+    .legend-item { display: flex; align-items: center; gap: 0.5rem; }
+    .legend-line { width: 30px; height: 2px; }
+    .legend-line.solid { background: #8b949e; }
+    .legend-line.dashed { background: repeating-linear-gradient(90deg, #8b949e 0, #8b949e 4px, transparent 4px, transparent 8px); }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.82rem; }
+    th {
+      background: #21262d; color: #f0f6fc; font-weight: 600;
+      text-align: left; padding: 0.6rem 0.8rem; border: 1px solid #30363d;
+    }
+    td { padding: 0.45rem 0.8rem; border: 1px solid #30363d; color: #c9d1d9; }
+    tr:nth-child(even) { background: #161b22; }
+    tr:hover { background: #1c2128; }
+    td.bpmn { color: #d29922; font-style: italic; }
+
+    /* Footer */
+    .footer {
+      text-align: center; padding: 2rem; margin-top: 3rem;
+      border-top: 1px solid #21262d; color: #484f58; font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- ===== HEADER ===== -->
+    <div class="page-header">
+      <h1>Use Case Diagrams</h1>
+      <div class="subtitle">Digital Wallet with Transparent Round-Up Investing — Portfolio Prototype</div>
+    </div>
+
+    <!-- ===== NAV ===== -->
+    <nav class="nav-bar">
+      <a href="#level1">Level 1 — Overview</a>
+      <a href="#level2">Level 2 — Packages</a>
+      <a href="#legend">Legend</a>
+      <a href="#traceability">Traceability</a>
+    </nav>
+
+    <!-- ===== NOTE ===== -->
+    <div class="note-box">
+      <strong>Portfolio prototype</strong> — all balances, transactions, KYC and investment data are simulated.
+      No real money is stored, transferred, or invested. All partner references are generic simulation actors
+      with no identified or connected provider.
+    </div>
+
+    <!-- ===== LEVEL 1 ===== -->
+    <section id="level1" class="section">
+      <div class="section-title">
+        Level 1 — Portfolio Overview
+        <span class="badge badge-l1">PRIMARY</span>
+      </div>
+      <p class="section-desc">
+        10 top-level user goals showing the system's value proposition at a glance.
+        One key «include» highlights the mandatory Review Gate before simulated investment confirmation.
+        Internal system behaviors (generate round-up, accumulate to pot, update value) are deferred to BPMN.
+      </p>
+
+      <div class="diagram-card">
+        <pre class="mermaid">
+flowchart LR
+  User(["👤 User (Minh / Hương)"])
+
+  subgraph SYSTEM["Digital Wallet — Portfolio Prototype · All data simulated"]
+    direction TB
+
+    UC01(["Onboard to Prototype"])
+    UC02(["Configure Round-Up Rule"])
+    UC03(["Make Simulated Transaction"])
+    UC04(["View Money-State Dashboard"])
+    UC05(["Manage Pending Pot"])
+    UC06(["Review & Confirm<br/>Simulated Investment"])
+    UC07(["View Simulated<br/>Investment Performance"])
+    UC08(["Manage Round-Up Rule<br/>(Pause / Resume / Amend)"])
+    UC09(["Inspect Ledger<br/>Entry Details"])
+    UC10(["Access Education<br/>& Support"])
+
+    UC06i(["View Risk &<br/>Partner Disclosure"])
+    UC06 -.->|"«include»"| UC06i
+  end
+
+  PaySim(["🏦 Payment<br/>Simulation Service"])
+  InvSim(["📈 Investment<br/>Simulation Partner"])
+
+  User --> UC01
+  User --> UC02
+  User --> UC03
+  User --> UC04
+  User --> UC05
+  User --> UC06
+  User --> UC07
+  User --> UC08
+  User --> UC09
+  User --> UC10
+
+  UC01 --> PaySim
+  UC03 --> PaySim
+  UC06 --> InvSim
+  UC07 --> InvSim
+        </pre>
+      </div>
+    </section>
+
+    <!-- ===== LEVEL 2 ===== -->
+    <section id="level2" class="section">
+      <div class="section-title">
+        Level 2 — Detailed Package Diagrams
+        <span class="badge badge-l2">DETAIL</span>
+      </div>
+      <p class="section-desc">
+        Each Level 1 goal is expanded into sub-use-cases with proper «include» (mandatory) and «extend» (optional) relationships.
+        Internal system behaviors (generate round-up, accumulate to pot, update simulated investment value) are deferred to BPMN.
+      </p>
+
+      <div class="grid-2">
+
+        <!-- Package A -->
+        <div class="package-card">
+          <div class="package-title">📋 Package A — Onboarding & Account</div>
+          <pre class="mermaid">
+flowchart LR
+  User(["👤 User"])
+
+  subgraph PKG_A["Package A — Onboarding"]
+    direction TB
+    A1(["Onboard to Prototype"])
+    A1a(["Complete Demo Identity Profile<br/>(simulation only — no real KYC)"])
+    A1b(["Accept Simulation<br/>Disclaimer & Badge"])
+
+    A1 -.->|"«include»"| A1a
+    A1 -.->|"«include»"| A1b
+  end
+
+  PaySim(["🏦 Payment<br/>Simulation Service"])
+
+  User --> A1
+  A1a --> PaySim
+          </pre>
+        </div>
+
+        <!-- Package B -->
+        <div class="package-card">
+          <div class="package-title">🔄 Package B — Round-Up Rule & Transaction</div>
+          <pre class="mermaid">
+flowchart LR
+  User(["👤 User"])
+
+  subgraph PKG_B["Package B — Round-Up & Transaction"]
+    direction TB
+    B1(["Configure Round-Up Rule"])
+    B1a(["Preview Round-Up<br/>with Example"])
+    B1b(["Set Round-Up Cap<br/>(Weekly / Monthly)"])
+
+    B2(["Make Simulated<br/>Transaction"])
+
+    B3(["Manage Round-Up Rule"])
+    B3a(["Pause Round-Up"])
+    B3b(["Resume Round-Up"])
+    B3c(["Amend Round-Up Cap"])
+
+    B4(["View Rule Change<br/>History & Receipts"])
+
+    B1 -.->|"«include»"| B1a
+    B1 -.->|"«include»"| B1b
+
+    B3a -.->|"«extend»"| B3
+    B3b -.->|"«extend»"| B3
+    B3c -.->|"«extend»"| B3
+  end
+
+  PaySim(["🏦 Payment<br/>Simulation Service"])
+
+  User --> B1
+  User --> B2
+  User --> B3
+  User --> B4
+  B2 --> PaySim
+          </pre>
+        </div>
+
+        <!-- Package C -->
+        <div class="package-card">
+          <div class="package-title">💰 Package C — Pending Pot & Investment</div>
+          <pre class="mermaid">
+flowchart LR
+  User(["👤 User"])
+
+  subgraph PKG_C["Package C — Pot & Investment"]
+    direction TB
+    C1(["Manage Pending Pot"])
+    C1a(["View Pending Entries<br/>with Source"])
+    C1b(["Cancel Pending<br/>Round-Up Entry"])
+
+    C2(["Review & Confirm<br/>Simulated Investment"])
+    C2a(["View Risk &<br/>Partner Disclosure"])
+    C2b(["View Simulated<br/>Fee Information"])
+
+    C3(["View Simulated<br/>Investment Performance"])
+
+    C1 -.->|"«include»"| C1a
+    C1b -.->|"«extend»"| C1
+
+    C2 -.->|"«include»"| C2a
+    C2 -.->|"«include»"| C2b
+  end
+
+  InvSim(["📈 Investment<br/>Simulation Partner"])
+
+  User --> C1
+  User --> C2
+  User --> C3
+  C2 --> InvSim
+  C3 --> InvSim
+          </pre>
+        </div>
+
+        <!-- Package D -->
+        <div class="package-card">
+          <div class="package-title">📊 Package D — Ledger, Dashboard & Education</div>
+          <pre class="mermaid">
+flowchart LR
+  User(["👤 User"])
+
+  subgraph PKG_D["Package D — Ledger & Education"]
+    direction TB
+    D1(["View Money-State<br/>Dashboard"])
+
+    D2(["Inspect Ledger<br/>Entry Details"])
+    D2a(["Trace to Source<br/>Transaction"])
+    D2b(["View Round-Up<br/>Calculation"])
+
+    D3(["Access Education<br/>& Support"])
+    D3a(["View How It Works"])
+    D3b(["View Partner<br/>Information Card"])
+
+    D2 -.->|"«include»"| D2a
+    D2 -.->|"«include»"| D2b
+
+    D3a -.->|"«extend»"| D3
+    D3b -.->|"«extend»"| D3
+  end
+
+  User --> D1
+  User --> D2
+  User --> D3
+          </pre>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== LEGEND ===== -->
+    <section id="legend" class="section">
+      <div class="section-title">UML Notation Legend</div>
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-line solid"></div>
+          <span>Association — Actor participates in Use Case</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-line dashed"></div>
+          <span style="color:#58a6ff;">«include»</span>
+          <span>— Mandatory sub-behavior (always executed)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-line dashed"></div>
+          <span style="color:#7ee787;">«extend»</span>
+          <span>— Optional behavior at an extension point</span>
+        </div>
+        <div class="legend-item">
+          <span style="background:#30363d;padding:2px 10px;border-radius:4px;font-size:0.8rem;">Subgraph</span>
+          <span>System boundary or functional package</span>
+        </div>
+        <div class="legend-item">
+          <span style="background:#30363d;padding:2px 14px;border-radius:20px;font-size:0.8rem;">( )</span>
+          <span>Use Case (stadium shape = UML ellipse equivalent)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TRACEABILITY TABLE ===== -->
+    <section id="traceability" class="section">
+      <div class="section-title">Traceability — Original UC-01~29 → Refactored Structure</div>
+      <p class="section-desc">
+        Maps the original 29 use cases to the refactored Level 1/Level 2 structure.
+        Items marked <em style="color:#d29922;">→ BPMN</em> are internal system behaviors deferred to the process/flow diagram.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:70px;">Old ID</th>
+            <th>Original Name</th>
+            <th style="width:55px;">Level</th>
+            <th>New Location</th>
+            <th>Change Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>UC-01</td><td>Register Account</td><td>L2</td><td>Pkg A: merged into A1</td><td>Part of "Onboard to Prototype"</td></tr>
+          <tr><td>UC-02</td><td>Complete Simulated KYC</td><td>L2</td><td>Pkg A: A1a</td><td><strong>Renamed:</strong> "Complete Demo Identity Profile (simulation only — no real KYC)"</td></tr>
+          <tr><td>UC-03</td><td>View Profile & Simulation Badge</td><td>L2</td><td>Pkg A: A1b</td><td>Renamed: "Accept Simulation Disclaimer & Badge"</td></tr>
+          <tr><td>UC-04</td><td>View Wallet Balance</td><td>L1+L2</td><td>L1: UC04 / Pkg D: D1</td><td>Part of "View Money-State Dashboard"</td></tr>
+          <tr><td>UC-05</td><td>Make Simulated Transaction</td><td>L1+L2</td><td>L1: UC03 / Pkg B: B2</td><td>Top-level user goal</td></tr>
+          <tr><td>UC-06</td><td>View Transaction History</td><td>L2</td><td>Pkg D: part of D1</td><td>Part of dashboard view</td></tr>
+          <tr><td>UC-07</td><td>Configure Round-Up Rule</td><td>L1+L2</td><td>L1: UC02 / Pkg B: B1</td><td>Top-level user goal</td></tr>
+          <tr><td>UC-08</td><td>Set Round-Up Cap</td><td>L2</td><td>Pkg B: B1b</td><td>«include» of Configure Round-Up Rule</td></tr>
+          <tr><td>UC-09</td><td>Preview Round-Up with Example</td><td>L2</td><td>Pkg B: B1a</td><td>«include» of Configure Round-Up Rule</td></tr>
+          <tr><td>UC-10</td><td>Enable / Activate Round-Up</td><td>L2</td><td>Pkg B: final step of B1</td><td>Activation is the conclusion of configuration</td></tr>
+          <tr><td>UC-11</td><td>Generate Round-Up from Transaction</td><td class="bpmn">BPMN</td><td class="bpmn">→ BPMN</td><td class="bpmn">Internal system behavior — not a user goal</td></tr>
+          <tr><td>UC-12</td><td>View Round-Up Calculation Formula</td><td>L2</td><td>Pkg D: D2b</td><td>«include» of Inspect Ledger Entry Details</td></tr>
+          <tr><td>UC-13</td><td>Accumulate Round-Up to Pending Pot</td><td class="bpmn">BPMN</td><td class="bpmn">→ BPMN</td><td class="bpmn">Internal system behavior — not a user goal</td></tr>
+          <tr><td>UC-14</td><td>View Pending Pot</td><td>L1+L2</td><td>L1: UC05 / Pkg C: C1</td><td>Elevated to "Manage Pending Pot"</td></tr>
+          <tr><td>UC-15</td><td>Review Gate: View Partner / Risk / Fee</td><td>L1+L2</td><td>L1: UC06i / Pkg C: C2a</td><td>«include» of Review & Confirm — the mandatory Review Gate</td></tr>
+          <tr><td>UC-16</td><td>Confirm Simulated Investment</td><td>L1+L2</td><td>L1: UC06 / Pkg C: C2</td><td>Top-level user goal</td></tr>
+          <tr><td>UC-17</td><td>Cancel Pending Round-Up</td><td>L2</td><td>Pkg C: C1b</td><td>«extend» of Manage Pending Pot (optional)</td></tr>
+          <tr><td>UC-18</td><td>View Dashboard (3-State Separation)</td><td>L1+L2</td><td>L1: UC04 / Pkg D: D1</td><td>Top-level user goal</td></tr>
+          <tr><td>UC-19</td><td>Trace Entry to Source Transaction</td><td>L2</td><td>Pkg D: D2a</td><td>«include» of Inspect Ledger Entry Details (merged with UC-20)</td></tr>
+          <tr><td>UC-20</td><td>Drill-Down Pending Pot Entry</td><td>L2</td><td>Pkg C: C1a</td><td>Merged into "View Pending Entries with Source"</td></tr>
+          <tr><td>UC-21</td><td>View Simulated Invested Value</td><td>L1+L2</td><td>L1: UC07 / Pkg C: C3</td><td>View only — system value update → BPMN</td></tr>
+          <tr><td>UC-22</td><td>Pause Round-Up</td><td>L2</td><td>Pkg B: B3a</td><td>«extend» of Manage Round-Up Rule</td></tr>
+          <tr><td>UC-23</td><td>Resume Round-Up</td><td>L2</td><td>Pkg B: B3b</td><td>«extend» of Manage Round-Up Rule</td></tr>
+          <tr><td>UC-24</td><td>Amend Round-Up Rule / Cap</td><td>L2</td><td>Pkg B: B3c</td><td>«extend» of Manage Round-Up Rule</td></tr>
+          <tr><td>UC-25</td><td>View Rule Change History</td><td>L2</td><td>Pkg B: B4</td><td>Standalone user goal (direct User association)</td></tr>
+          <tr><td>UC-26</td><td>View How It Works</td><td>L2</td><td>Pkg D: D3a</td><td>«extend» of Access Education & Support</td></tr>
+          <tr><td>UC-27</td><td>View Risk Disclosure</td><td>L2</td><td>Pkg C: C2a</td><td>Merged into View Risk & Partner Disclosure</td></tr>
+          <tr><td>UC-28</td><td>View Partner Information Card</td><td>L2</td><td>Pkg D: D3b</td><td>«extend» of Access Education & Support</td></tr>
+          <tr><td>UC-29</td><td>Access FAQ / Support</td><td>L1+L2</td><td>L1: UC10 / Pkg D: D3</td><td>Elevated to "Access Education & Support"</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <div class="footer">
+      Digital Wallet with Transparent Round-Up Investing — Use Case Diagrams v2.0<br/>
+      Refactored per UML notation review · Level 1 = portfolio overview · Level 2 = detailed catalogue
+    </div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      flowchart: {
+        useMaxWidth: true,
+        htmlLabels: true,
+        curve: 'basis',
+        padding: 15,
+        nodeSpacing: 30,
+        rankSpacing: 60
+      },
+      themeVariables: {
+        darkMode: true,
+        background: '#161b22',
+        primaryColor: '#1f6feb',
+        primaryTextColor: '#c9d1d9',
+        primaryBorderColor: '#30363d',
+        lineColor: '#8b949e',
+        secondaryColor: '#21262d',
+        tertiaryColor: '#0d1117'
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+Digital Wallet — Low-Fidelity Wireframe Web (S-00 → S-13)
+
+Dựng một wireframe web click được cho prototype ví điện tử round-up mô phỏng, bám đúng UI Handoff Pack v0.1. Giao diện tiếng Việt, giữ nguyên các label chuẩn tiếng Anh (Simulation Only, Confirm Simulation, Leave Funds in Pending Pot, Cancel Entry, Ready for review...).
+
+Nguyên tắc bắt buộc
+
+
+
+
+
+Tách money-state (wallet → transaction posted → round-up accrued → pending pot → ready for review → simulated invested value) khỏi rule-state (not configured → active → paused → resumed/amended).
+
+
+
+Không hiển thị bất kỳ con số "total available cash" nào.
+
+
+
+Review gate do User chủ động: Start Review chỉ tạo Ready for review; chỉ Confirm Simulation mới gọi Investment Simulation Partner.
+
+
+
+Cancel Entry ≠ Leave Funds in Pending Pot (khác label, confirmation, receipt, post-state).
+
+
+
+Mọi state quan trọng có text label, không chỉ dựa vào màu.
+
+
+
+Các mục chưa chốt hiển thị nhãn Open Decision / Example / Hypothesis, không biến thành rule.
+
+Thẩm mỹ low-fi
+
+Wireframe xám: nền trắng/xám nhạt, viền nét đứt cho vùng placeholder, chữ đơn sắc, một màu nhấn duy nhất cho primary action, badge Simulation Only cố định ở header. Có panel annotation (bật/tắt) ghi Screen ID, state, action và actor cho từng màn hình.
+
+Màn hình và điều hướng
+
+
+
+
+
+
+
+Route
+
+
+
+Screen
+
+
+
+Nội dung chính
+
+
+
+
+
+/
+
+
+
+S-00 Intro / How It Works
+
+
+
+Giải thích 47.000đ → 50.000đ → 3.000đ, badge Simulation Only
+
+
+
+
+
+/onboarding
+
+
+
+S-01 Demo Onboarding
+
+
+
+Tạo demo profile synthetic (Minh Demo)
+
+
+
+
+
+/disclaimer
+
+
+
+S-02 Simulation Disclaimer
+
+
+
+Gate full-page, Acknowledge
+
+
+
+
+
+/dashboard
+
+
+
+S-03 Dashboard
+
+
+
+Thứ tự đọc: Wallet → Pending pot → Simulated invested value → 3 ledger update gần nhất → rule controls
+
+
+
+
+
+/rule/setup
+
+
+
+S-04 Rule Setup
+
+
+
+Rounding method, cap, compact reminder
+
+
+
+
+
+/rule/preview
+
+
+
+S-05 Hypothetical Preview
+
+
+
+Nhãn Example only, không ghi ledger
+
+
+
+
+
+/rule/control
+
+
+
+S-06 Rule Control & Receipt
+
+
+
+Pause / Resume / Amend + effective time + receipt
+
+
+
+
+
+/transaction/new
+
+
+
+S-07 Create Simulated Transaction
+
+
+
+Form tạo giao dịch mẫu
+
+
+
+
+
+/transaction/receipt
+
+
+
+S-08 Transaction Receipt
+
+
+
+Applied round-up hoặc "Không có khoản làm tròn"
+
+
+
+
+
+/pending
+
+
+
+S-09 Pending Pot
+
+
+
+Subtotal, source entries, Start Review / Cancel Entry
+
+
+
+
+
+/ledger + drawer detail
+
+
+
+S-10 Ledger Entry Detail
+
+
+
+Trace entry → transaction → rule → formula → timestamp
+
+
+
+
+
+/review
+
+
+
+S-11 Investment Review & Disclosure
+
+
+
+Partner, fee, risk; Confirm khoá tới khi acknowledge
+
+
+
+
+
+/investment
+
+
+
+S-12 Simulated Investment Value
+
+
+
+Value/history tăng và giảm, source entries
+
+
+
+
+
+/help
+
+
+
+S-13 Education / Help
+
+
+
+How it works, partner, risk, FAQ tĩnh
+
+State và dữ liệu
+
+Fixture F-01…F-10 theo tài liệu (ví 2.450.000đ; giao dịch 47.000đ; 6 entry tổng 18.000đ; 1 entry đã cancel còn history; 1 pending ở Ready for review; rule Paused + receipt; invested value có lịch sử tăng/giảm).
+
+Lưu state trong localStorage qua một store duy nhất, có nút Reset Demo trong workspace controls (chốt tạm OD-07, đánh dấu Open Decision). Hành động thật sự thay đổi state: tạo transaction → accrue round-up (nếu rule active) → pending entry → start review → confirm/leave/cancel → invested value; pause/resume/amend rule ghi receipt.
+
+Mỗi màn hình có State switcher trong panel annotation để xem nhanh các state bắt buộc: empty, invalid input, partial trace, disclosure unread, partner unavailable, simulation unavailable, value up/down.
+
+Kỹ thuật
+
+
+
+
+
+TanStack Start file-based routes trong src/routes/, mỗi route có head() riêng (title/description/og).
+
+
+
+Store: src/lib/demo-store.ts (reducer + persist localStorage), fixture src/lib/fixtures.ts, kiểu money-state/rule-state trong src/lib/wallet-types.ts.
+
+
+
+Layout chung (header badge, nav, Reset Demo, toggle annotation) trong __root.tsx + component WireframeShell.
+
+
+
+Component dùng lại: WireCard, StateBadge, AnnotationNote, LedgerRow, DisclosureGate.
+
+
+
+Không backend, không Cloud; toàn bộ là mô phỏng client-side.
+
+Kiểm chứng
+
+Rà theo UI-AC-01 → UI-AC-16 trước khi báo hoàn thành, đặc biệt AC-02 (không có total cash), AC-06/07/08/09 (phân biệt review/confirm/leave/cancel), AC-10 (pause không xoá pending/history), AC-12 (không success giả khi unavailable).

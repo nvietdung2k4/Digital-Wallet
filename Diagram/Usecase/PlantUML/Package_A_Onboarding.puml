@@ -1,0 +1,72 @@
+@startuml Package_A_Onboarding
+' ============================================================
+' Level 2 — Package A: Onboarding & Account
+' P0-3 FIXED: No PaySim connection (demo profile is local)
+' COVERAGE: Added View Profile & Simulation Badge
+' ============================================================
+
+left to right direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+
+skinparam usecase {
+  BackgroundColor #E8F0FE
+  BorderColor #1A73E8
+  FontColor #202124
+}
+
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #5F6368
+  FontColor #202124
+}
+
+skinparam rectangle {
+  BackgroundColor #F8F9FA
+  BorderColor #DADCE0
+  FontColor #202124
+  RoundCorner 8
+}
+
+skinparam arrow {
+  Color #5F6368
+  FontColor #5F6368
+  FontSize 10
+}
+
+skinparam note {
+  BackgroundColor #FFF8E1
+  BorderColor #F9AB00
+  FontSize 10
+}
+
+title Level 2 — Package A: Onboarding & Account
+
+actor "User" as User
+
+rectangle "Package A — Onboarding & Account" {
+
+  usecase "Onboard to\nPrototype" as A1
+  usecase "Complete Demo\nIdentity Profile\n(simulation only —\nno real KYC)" as A1a
+  usecase "Accept Simulation\nDisclaimer & Badge" as A1b
+  usecase "View Profile &\nSimulation Badge" as A1c
+
+  A1 ..> A1a : <<include>>
+  A1 ..> A1b : <<include>>
+}
+
+' P0-3: No PaySim association — demo profile is local prototype data
+User -- A1
+User -- A1c
+
+note right of A1
+  No real KYC, no real identity-
+  document storage, no payment
+  infrastructure involvement.
+  All data is synthetic.
+end note
+
+@enduml
